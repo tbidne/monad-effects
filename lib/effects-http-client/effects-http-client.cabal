@@ -4,14 +4,9 @@ version:         0.1
 license:         MIT
 license-file:    LICENSE
 tested-with:
-  GHC ==9.2.8
-   || ==9.4.8
-   || ==9.6.7
-   || ==9.8.4
-   || ==9.10.2
-   || ==9.12.2
+  GHC ==9.2 || ==9.4 || ==9.6 || ==9.8 || ==9.10 || ==9.12 || ==9.14
 
-copyright:       2022-2025 Thomas Bidne
+copyright:       2022-2027 Thomas Bidne
 author:          Thomas Bidne
 maintainer:      tbidne@protonmail.com
 homepage:        https://github.com/tbidne/effectful-libs/
@@ -46,7 +41,7 @@ library
   exposed-modules: Effects.HTTP.Client
   other-modules:   Effects.HTTP.Client.Internal
   build-depends:
-    , aeson            >=2.0       && <2.3
+    , aeson            >=2.0       && <2.4
     , base             >=4.16.0.0  && <4.23
     , bytestring       >=0.10.12.0 && <0.13
     , exception-utils  ^>=0.1

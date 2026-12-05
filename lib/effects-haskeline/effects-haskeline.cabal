@@ -4,12 +4,7 @@ version:         0.1
 license:         MIT
 license-file:    LICENSE
 tested-with:
-  GHC ==9.2.8
-   || ==9.4.8
-   || ==9.6.7
-   || ==9.8.4
-   || ==9.10.2
-   || ==9.12.2
+  GHC ==9.2 || ==9.4 || ==9.6 || ==9.8 || ==9.10 || ==9.12 || ==9.14
 
 copyright:       2024-2025 Thomas Bidne
 author:          Thomas Bidne

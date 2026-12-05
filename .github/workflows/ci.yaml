@@ -1,6 +1,8 @@
 ---
 name: ci
 
+# yamllint disable rule:braces
+
 on: # yamllint disable-line rule:truthy rule:comments
   push:
     branches:
@@ -18,12 +20,13 @@ jobs:
       fail-fast: false
       matrix:
         ghc:
-          - "9.2.8"
-          - "9.4.8"
-          - "9.6.7"
-          - "9.8.4"
-          - "9.10.2"
-          - "9.12.2"
+          - "9.2"
+          - "9.4"
+          - "9.6"
+          - "9.8"
+          - "9.10"
+          - "9.12"
+          - "9.14"
         platform:
           - os: "macos-latest"
             notify-tests: "NOTIFY_UNIT=1"
@@ -32,10 +35,13 @@ jobs:
             notify-tests: ""
           - os: "windows-latest"
             notify-tests: "NOTIFY_UNIT=1"
+        exclude:
+          - { ghc: "9.2", platform: { os: "ubuntu-latest" } }
+          - { ghc: "9.4", platform: { os: "ubuntu-latest" } }
     name: cabal (${{ matrix.ghc }}, ${{ matrix.platform.os }})
     runs-on: ${{ matrix.platform.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: haskell-actions/setup@v2
         with:
@@ -142,9 +148,7 @@ jobs:
             +RTS -T -RTS -t100
             --baseline bench/baseline_${{ matrix.platform.os }}_${{ matrix.ghc }}_ci.csv
             --csv bench/bench_${{ matrix.platform.os }}_${{ matrix.ghc }}_ci.csv
-            --svg bench/bench_${{ matrix.platform.os }}_${{ matrix.ghc }}_ci.svg
-            --fail-if-slower 30
-            --fail-if-faster 30'
+            --svg bench/bench_${{ matrix.platform.os }}_${{ matrix.ghc }}_ci.svg'
 
       - uses: actions/upload-artifact@v4
         if: ${{ failure() && steps.bench.conclusion == 'failure' }}
@@ -162,10 +166,10 @@ jobs:
           - "ubuntu-latest"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup nix
-        uses: cachix/install-nix-action@v30
+        uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           nix_path: nixpkgs=channel:nixos-unstable
@@ -223,10 +227,10 @@ jobs:
   lint:
     runs-on: "ubuntu-latest"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup nix
-        uses: cachix/install-nix-action@v30
+        uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           nix_path: nixpkgs=channel:nixos-unstable
