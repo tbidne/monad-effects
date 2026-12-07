@@ -7,6 +7,7 @@ module Effects.FileSystem.HandleWriter
     Handle,
     HandleMode (HandleModeWrite),
     CanWrite,
+    WriteStyle (..),
 
     -- * Locking
     -- $locking
@@ -75,13 +76,13 @@ class (Monad m) => MonadHandleWriter m where
   -- Otherwise opens in WriteMode.
   --
   -- @since 0.1
-  openBinaryFile :: (HasCallStack) => OsPath -> Bool -> m (Handle HandleModeWrite)
+  openBinaryFile :: (HasCallStack) => OsPath -> WriteStyle -> m (Handle HandleModeWrite)
 
   -- | Opens a file for writing. If the boolean is true, opens in AppendMode.
   -- Otherwise opens in WriteMode.
   --
   -- @since 0.1
-  withBinaryFile :: (HasCallStack) => OsPath -> Bool -> (Handle HandleModeWrite -> m a) -> m a
+  withBinaryFile :: (HasCallStack) => OsPath -> WriteStyle -> (Handle HandleModeWrite -> m a) -> m a
 
   -- | Lifted 'IO.hClose'.
   --
@@ -146,10 +147,10 @@ class (Monad m) => MonadHandleWriter m where
 
 -- | @since 0.1
 instance MonadHandleWriter IO where
-  openBinaryFile p = fmap MkHandle . FS.IO.openBinaryFileIO p . appendToMode
+  openBinaryFile p = fmap MkHandle . FS.IO.openBinaryFileIO p . styleToMode
   {-# INLINEABLE openBinaryFile #-}
   withBinaryFile p b onHandle =
-    FS.IO.withBinaryFileIO p (appendToMode b) (onHandle . MkHandle)
+    FS.IO.withBinaryFileIO p (styleToMode b) (onHandle . MkHandle)
   {-# INLINEABLE withBinaryFile #-}
   hClose = IO.hClose . Internal.unHandle
   {-# INLINEABLE hClose #-}
@@ -361,9 +362,17 @@ withTryLockedFileRaw h m =
     (traverse (const m))
 {-# INLINEABLE withTryLockedFileRaw #-}
 
-appendToMode :: Bool -> IOMode
-appendToMode True = AppendMode
-appendToMode False = WriteMode
+-- | Styles for write mode.
+--
+-- @since 0.1
+data WriteStyle
+  = WriteStyleAppend
+  | WriteStyleWrite
+  deriving stock (Eq, Ord, Show)
+
+styleToMode :: WriteStyle -> IOMode
+styleToMode WriteStyleAppend = AppendMode
+styleToMode WriteStyleWrite = WriteMode
 
 -- | Writes the UTF-8 text to the handle.
 --
